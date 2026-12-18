@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seasonfall Court — a duel of the four seasons</title>
+<meta name="description" content="Seasonfall Court: an original elemental trick-taking card game. Outwit the Hollow Gardener across Spring, Summer, Autumn and Winter.">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="viewport">
+  <div id="stage" aria-label="Seasonfall Court game table">
+
+    <!-- ambient layers -->
+    <div class="ambient ambient-a"></div>
+    <div class="ambient ambient-b"></div>
+    <div id="spores" aria-hidden="true"></div>
+    <svg id="vines" viewBox="0 0 1280 800" preserveAspectRatio="none" aria-hidden="true">
+      <path class="vine" d="M-10 120 C 140 60, 220 190, 360 120 S 640 40, 820 110 S 1140 190, 1290 90"/>
+      <path class="vine vine-thin" d="M-10 700 C 180 760, 320 640, 520 710 S 900 790, 1290 680"/>
+      <path class="vine vine-thin" d="M60 -10 C 30 220, 110 420, 55 810"/>
+      <path class="vine vine-thin" d="M1225 -10 C 1255 240, 1175 460, 1230 810"/>
+    </svg>
+
+    <!-- top bar -->
+    <header id="topbar">
+      <div class="brand">
+        <span class="brand-mark" id="brand-mark"></span>
+        <span class="brand-name">SEASONFALL <em>COURT</em></span>
+      </div>
+      <div id="season-banner" aria-live="polite"></div>
+      <nav id="top-buttons">
+        <button class="icon-btn" id="btn-help" title="How to play (H)">? <span>Rules</span></button>
+        <button class="icon-btn" id="btn-sound" title="Sound on/off (M)">♪ <span>Sound</span></button>
+        <button class="icon-btn" id="btn-pause" title="Pause (P)">❚❚ <span>Pause</span></button>
+        <button class="icon-btn" id="btn-restart" title="Restart match (R)">↻ <span>Restart</span></button>
+      </nav>
+    </header>
+
+    <!-- opponent panel -->
+    <section class="panel duelist-panel" id="opp-panel">
+      <div class="portrait" id="opp-portrait"></div>
+      <div class="duelist-meta">
+        <div class="duelist-name">The Hollow Gardener</div>
+        <div class="duelist-title" id="opp-title">Keeper of the Fallen Court</div>
+        <div class="bloom-row">
+          <span class="bloom-label">Bloom</span>
+          <div class="bloom-bar"><div class="bloom-fill opp" id="opp-bloom-fill"></div></div>
+          <span class="bloom-num" id="opp-bloom-num">24</span>
+        </div>
+        <div class="score-row">
+          <span>Season pts <strong id="opp-points">0</strong></span>
+          <span>Tricks <strong id="opp-tricks">0</strong></span>
+        </div>
+      </div>
+      <div class="turn-glow" id="opp-glow"></div>
+    </section>
+
+    <!-- season / trump panel -->
+    <section class="panel" id="season-panel">
+      <div class="panel-heading">The Turning Year</div>
+      <div id="season-wheel"></div>
+      <div id="trump-line"></div>
+      <div id="cycle-line" title="Each suit overcomes the next: Ember burns Thorn, Thorn snags Gale, Gale scatters Tide, Tide quenches Ember"></div>
+    </section>
+
+    <!-- opponent hand -->
+    <div class="hand-label" id="opp-hand-label">Gardener's hand</div>
+    <div id="opp-hand" class="hand"></div>
+
+    <!-- chronicle / log -->
+    <section class="panel" id="log-panel">
+      <div class="panel-heading">Chronicle</div>
+      <ol id="log"></ol>
+    </section>
+
+    <!-- powers / score panel -->
+    <section class="panel" id="powers-panel">
+      <div class="panel-heading">Suit Powers <span class="panel-sub">on winning a trick</span></div>
+      <ul id="powers-list"></ul>
+      <div id="blessing-line"></div>
+    </section>
+
+    <!-- the trick table -->
+    <div id="table">
+      <div class="table-ring ring-outer"></div>
+      <div class="table-ring ring-inner"></div>
+      <div class="table-emblem" id="table-emblem"></div>
+      <div class="trick-slot" id="slot-opp">
+        <div class="slot-label">Gardener plays</div>
+        <div class="slot-card"></div>
+        <div class="slot-strength"></div>
+      </div>
+      <div id="trick-vs">VS</div>
+      <div class="trick-slot" id="slot-you">
+        <div class="slot-label">You play</div>
+        <div class="slot-card"></div>
+        <div class="slot-strength"></div>
+      </div>
+      <div id="trick-pot"></div>
+    </div>
+
+    <!-- message bar -->
+    <div id="message" role="status" aria-live="polite"></div>
+
+    <!-- player panel -->
+    <section class="panel duelist-panel" id="you-panel">
+      <div class="portrait" id="you-portrait"></div>
+      <div class="duelist-meta">
+        <div class="duelist-name">You, the Young Sovereign</div>
+        <div class="duelist-title">Challenger of the Court</div>
+        <div class="bloom-row">
+          <span class="bloom-label">Bloom</span>
+          <div class="bloom-bar"><div class="bloom-fill you" id="you-bloom-fill"></div></div>
+          <span class="bloom-num" id="you-bloom-num">24</span>
+        </div>
+        <div class="score-row">
+          <span>Season pts <strong id="you-points">0</strong></span>
+          <span>Tricks <strong id="you-tricks">0</strong></span>
+        </div>
+      </div>
+      <div class="turn-glow" id="you-glow"></div>
+    </section>
+
+    <!-- hints -->
+    <section class="panel" id="hint-panel">
+      <div class="panel-heading">Keys</div>
+      <ul class="keys">
+        <li><kbd>1</kbd>–<kbd>7</kbd> play a card</li>
+        <li><kbd>←</kbd><kbd>→</kbd> + <kbd>Enter</kbd> choose</li>
+        <li><kbd>H</kbd> rules · <kbd>P</kbd> pause</li>
+        <li><kbd>M</kbd> sound · <kbd>R</kbd> restart</li>
+      </ul>
+      <div id="match-line"></div>
+    </section>
+
+    <!-- player hand -->
+    <div class="hand-label" id="you-hand-label">Your hand — click a glowing card</div>
+    <div id="you-hand" class="hand"></div>
+
+    <div id="floaters" aria-hidden="true"></div>
+    <canvas id="petals" width="1280" height="800" aria-hidden="true"></canvas>
+
+    <!-- title screen -->
+    <div class="overlay" id="title-screen">
+      <div class="title-inner">
+        <div class="title-kicker">An original duel of the four seasons</div>
+        <h1 class="title-name">SEASONFALL<br><span>COURT</span></h1>
+        <div id="title-suits"></div>
+        <p class="title-blurb">
+          The Hollow Gardener has pruned the Court of Seasons into silence.
+          Challenge him trick by trick through <strong>Spring, Summer, Autumn and Winter</strong> —
+          master the elemental cycle, wield each suit's power, and wither his Bloom to nothing
+          before the year turns against you.
+        </p>
+        <div class="title-actions">
+          <button class="big-btn primary" id="btn-play">⚔ &nbsp;Enter the Court</button>
+          <button class="big-btn" id="btn-how">How to Play</button>
+        </div>
+        <div class="title-foot">Mouse or keyboard · 1–7 to play a card · Sound on for the full court</div>
+      </div>
+      <div id="title-fan" aria-hidden="true"></div>
+    </div>
+
+    <!-- blessing choice -->
+    <div class="overlay hidden" id="blessing-screen">
+      <div class="sheet">
+        <div class="sheet-kicker" id="blessing-kicker">Spring dawns</div>
+        <h2 class="sheet-title">Choose a Blessing</h2>
+        <p class="sheet-blurb" id="blessing-blurb"></p>
+        <div id="blessing-cards"></div>
+      </div>
+    </div>
+
+    <!-- season end -->
+    <div class="overlay hidden" id="season-end-screen">
+      <div class="sheet narrow">
+        <div class="sheet-kicker" id="season-end-kicker">Spring ends</div>
+        <h2 class="sheet-title" id="season-end-title"></h2>
+        <div id="season-end-body"></div>
+        <button class="big-btn primary" id="btn-next-season">Face the Next Season →</button>
+      </div>
+    </div>
+
+    <!-- match end (win / loss) -->
+    <div class="overlay hidden" id="end-screen">
+      <div class="sheet end-sheet">
+        <div class="end-emblem" id="end-emblem"></div>
+        <div class="sheet-kicker" id="end-kicker"></div>
+        <h2 class="sheet-title end-title" id="end-title"></h2>
+        <p class="sheet-blurb" id="end-blurb"></p>
+        <div id="end-stats"></div>
+        <div class="title-actions">
+          <button class="big-btn primary" id="btn-again">↻ &nbsp;Play Again</button>
+          <button class="big-btn" id="btn-to-title">Title Screen</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- help -->
+    <div class="overlay hidden" id="help-screen">
+      <div class="sheet help-sheet">
+        <h2 class="sheet-title">How to Play</h2>
+        <div class="help-cols" id="help-body"></div>
+        <button class="big-btn primary" id="btn-close-help">Back to the Duel</button>
+      </div>
+    </div>
+
+    <!-- pause -->
+    <div class="overlay hidden" id="pause-screen">
+      <div class="sheet narrow">
+        <h2 class="sheet-title">The Court Holds Its Breath</h2>
+        <p class="sheet-blurb">Paused. The Gardener waits, shears in hand.</p>
+        <div class="title-actions">
+          <button class="big-btn primary" id="btn-resume">Resume</button>
+          <button class="big-btn" id="btn-pause-restart">Restart Match</button>
+          <button class="big-btn" id="btn-pause-title">Title Screen</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<p id="sr-status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
